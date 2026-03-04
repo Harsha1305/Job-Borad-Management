@@ -1,0 +1,27 @@
+## How They Work Together — Full Request Flow
+```
+POST /api/v1/profile
++ Basic Auth header: harsha@example.com:harsha
+        │
+        ▼
+SecurityFilterChain          ← SecurityConfig
+"Is /api/v1/profile allowed?"
+"Rule says: authenticated() — check credentials"
+        │
+        ▼
+DaoAuthenticationProvider    ← SecurityConfig
+"Let me validate these credentials"
+        │
+        ▼
+UserDetailServiceImpl        ← your class
+loadUserByUsername("harsha@example.com")
+→ queries MongoDB
+→ returns UserDetails with BCrypt hash
+        │
+        ▼
+BCryptPasswordEncoder        ← SecurityConfig
+matches("harsha", "$2a$10$...") → true
+        │
+        ▼
+Authentication granted
+→ request reaches UserController
